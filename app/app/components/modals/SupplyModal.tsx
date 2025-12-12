@@ -62,20 +62,24 @@ export function SupplyModal({ isOpen, onClose, asset }: SupplyModalProps) {
                     <div className="relative flex space-x-2 py-2.5 px-3.5 rounded-lg gap-1 text-sm bg-alert border border-alert-foreground/20 text-alert-foreground">
                         <div className="flex flex-col w-full">
                             <div className="flex justify-between items-center mb-1">
-                                <h3 className="font-bold text-xs uppercase tracking-wider flex items-center gap-2">
+                                <h3 className="text-xs uppercase tracking-wider flex items-center gap-2">
                                     <div className="w-1.5 h-1.5 rounded-full bg-alert-foreground"></div> Warning
                                 </h3>
-                                <small className="text-[10px] opacity-70">Code 140</small>
+                                <small className="text-xs opacity-70">Code 140</small>
                             </div>
-                            <p className="text-sm font-medium opacity-90">Insufficient {asset.symbol} in wallet.</p>
+                            <p className="text-xs opacity-90">Insufficient {asset.symbol} in wallet.</p>
                         </div>
                     </div>
-
+                    <div className="flex justify-between col-span-2 border-white/5 text-muted-foreground/80">
+                        <dt className="font-normal text-xs">Available collateral</dt>
+                        <dd className="font-mono tracking-wide text-white text-sm">$0.00</dd>
+                    </div>
+                    <div className="h-1.5 w-full bg-[#000000] rounded-full"></div>
                     <button
-                        className="w-full py-2 rounded-md font-medium text-lg transition-all disabled:bg-[#3f3f46] disabled:text-[#A1A1AA] disabled:cursor-not-allowed bg-[#DCE85D] text-black hover:opacity-90 active:scale-[0.98]"
+                        className="w-full py-2 rounded-md font-medium text-sm transition-all disabled:bg-[#A1A1AA] disabled:text-[#3f3f46] disabled:cursor-not-allowed bg-[#DCE85D] text-black hover:opacity-90 active:scale-[0.98]"
                         disabled={hasInsufficientBalance}
                     >
-                        Supply {asset.symbol}
+                        Supply
                     </button>
 
                     <div className="flex justify-end">
@@ -85,10 +89,7 @@ export function SupplyModal({ isOpen, onClose, asset }: SupplyModalProps) {
                     </div>
 
                     <dl className="grid grid-cols-2 gap-y-1 text-xs font-light leading-[20px] text-white">
-                        <div className="flex justify-between col-span-2 border-b border-white/5 pb-2 mb-2 text-muted-foreground/80">
-                            <dt className="font-normal text-xs">Available collateral</dt>
-                            <dd className="font-mono tracking-wide text-white text-sm">$0.00</dd>
-                        </div>
+
 
                         <div className="contents">
                             <dt className="opacity-40">Total</dt>

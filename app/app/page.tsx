@@ -130,7 +130,7 @@ export default function Home() {
                  </div>
              </div>
              
-             <AssetTable />
+             <AssetTable mode={activeTab === "Lend" ? "lend" : "borrow"} />
         </div>
       </main>
 

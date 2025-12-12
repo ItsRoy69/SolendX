@@ -3,43 +3,89 @@
 import { Asset, MOCK_ASSETS } from "@/app/lib/types";
 import { cn } from "@/app/lib/utils";
 import { useModals } from "@/app/components/providers/ModalProvider";
+import { Info } from "lucide-react";
+import { Tooltip } from "@/app/components/ui/Tooltip";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-export function AssetTable() {
+interface AssetTableProps {
+  mode: "lend" | "borrow";
+}
+
+export function AssetTable({ mode }: AssetTableProps) {
   return (
     <div className="w-full bg-transparent">
-      <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[11px] font-medium text-muted-foreground/70 bg-transparent border-b border-white/5 uppercase tracking-wider">
-        <div className="col-span-3 pl-4">Asset</div>
-        <div className="col-span-1 text-right">Price</div>
-        <div className="col-span-1 text-right">APY</div>
-        <div className="col-span-1 text-right">Weight</div>
-        <div className="col-span-2 text-right">Deposits</div>
-        <div className="col-span-2 text-right">Global limit</div>
-        <div className="col-span-1 text-right">Utilization</div>
-        <div className="col-span-1"></div> 
+      {/* Table Header */}
+      <div className="grid grid-cols-24 gap-4 px-6 py-3 text-[11px] font-medium text-muted-foreground/70 bg-transparent border-b border-white/5 tracking-wider">
+        <div className="col-span-6 pl-4">Asset</div>
+
+        <div className="col-span-2 text-right flex justify-end items-center gap-1 group cursor-help">
+          Price
+          <Tooltip content="Real-time market price of the asset">
+            <Info size={12} className="text-muted-foreground/50 group-hover:text-foreground/80 transition-colors" />
+          </Tooltip>
+        </div>
+
+        <div className="col-span-2 text-right flex justify-end items-center gap-1 group cursor-help">
+          APY
+          <Tooltip content={mode === "lend" ? "Annual Percentage Yield earned on deposits" : "Annual Percentage Yield (Borrow Interest Rate)"}>
+            <Info size={12} className="text-muted-foreground/50 group-hover:text-foreground/80 transition-colors" />
+          </Tooltip>
+        </div>
+
+        <div className="col-span-2 text-right flex justify-end items-center gap-1 group cursor-help">
+          {mode === "lend" ? "Weight" : "LTV"}
+          <Tooltip content={mode === "lend" ? "Collateral weight determines borrowing power" : "Loan-To-Value ratio: Maximum borrowing power against this collateral"}>
+            <Info size={12} className="text-muted-foreground/50 group-hover:text-foreground/80 transition-colors" />
+          </Tooltip>
+        </div>
+
+        <div className="col-span-3 text-right flex justify-end items-center gap-1 group cursor-help">
+          {mode === "lend" ? "Deposits" : "Borrows"}
+          <Tooltip content={mode === "lend" ? "Total value of assets deposited in the pool" : "Total amount of this asset currently borrowed"}>
+            <Info size={12} className="text-muted-foreground/50 group-hover:text-foreground/80 transition-colors" />
+          </Tooltip>
+        </div>
+
+        <div className="col-span-3 text-right flex justify-end items-center gap-1 group cursor-help">
+          {mode === "lend" ? "Global limit" : "Available"}
+          <Tooltip content={mode === "lend" ? "Maximum total deposits allowed for this asset" : "Total liquidity available for borrowing"}>
+            <Info size={12} className="text-muted-foreground/50 group-hover:text-foreground/80 transition-colors" />
+          </Tooltip>
+        </div>
+
+        <div className="col-span-3 text-right flex justify-end items-center gap-1 group cursor-help">
+          Utilization
+          <Tooltip content={mode === "lend" ? "Percentage of deposited assets currently borrowed" : "Percentage of pool currently borrowed"}>
+            <Info size={12} className="text-muted-foreground/50 group-hover:text-foreground/80 transition-colors" />
+          </Tooltip>
+        </div>
+
+        <div className="col-span-3"></div>
       </div>
 
+      {/* Table Body */}
       <div className="divide-y divide-border/20">
         {MOCK_ASSETS.map((asset) => (
-          <AssetRow key={asset.symbol} asset={asset} />
+          <AssetRow key={asset.symbol} asset={asset} mode={mode} />
         ))}
       </div>
     </div>
   );
 }
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-
-function AssetRow({ asset }: { asset: Asset }) {
-  const { openSupplyModal } = useModals();
+function AssetRow({ asset, mode }: { asset: Asset; mode: "lend" | "borrow" }) {
+  const { openSupplyModal, openBorrowModal } = useModals(); 
+  console.log("AssetRow Modals:", { openSupplyModal, openBorrowModal });
   const router = useRouter();
 
-
+  // Helper formatters
   const formatUSD = (val: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-      minimumFractionDigits: val < 1 ? 4 : 2,
+      minimumFractionDigits: val < 0.01 ? 6 : 2,
+      maximumFractionDigits: val < 0.01 ? 6 : 2,
     }).format(val);
 
   const formatPercent = (val: number) =>
@@ -50,70 +96,117 @@ function AssetRow({ asset }: { asset: Asset }) {
 
   const formatCompact = (val: number) =>
     new Intl.NumberFormat("en-US", {
-      notation: "compact", 
+      notation: "compact",
       maximumFractionDigits: 2,
     }).format(val);
 
-
   const formatLimit = (val: number) => {
-      if (val >= 1000000000) return (val / 1000000000).toFixed(2) + 'B';
-      if (val >= 1000000) return (val / 1000000).toFixed(2) + 'M';
-      return val.toLocaleString();
+    if (val >= 1000000000) return (val / 1000000000).toFixed(2) + 'B';
+    if (val >= 1000000) return (val / 1000000).toFixed(2) + 'M';
+    return val.toLocaleString();
   }
 
+  // Derived Data
+  const isLend = mode === "lend";
+
+  const apyValue = isLend ? asset.lendingApy : asset.borrowingApy;
+  // Color logic: Lending (Greenish), Borrowing (Yellowish/Orange)
+  const apyColor = isLend
+    ? (apyValue > 0.01 ? "text-[#DCE85D]" : "text-foreground")
+    : (apyValue < 0.05 ? "text-[#DCE85D]" : "text-[#E0A64E]");
+
+  const weightValue = asset.weight.initial;
+
+  const amountNative = isLend ? asset.totalDeposited.native : asset.totalBorrowed.native;
+  const amountUSD = isLend ? asset.totalDeposited.usd : asset.totalBorrowed.usd;
+
+  const limitNative = isLend
+    ? (asset.globalLimit || asset.totalDeposited.native * 1.5) // Mock logic for Global Limit
+    : (asset.totalDeposited.native - asset.totalBorrowed.native); // Available
+
+  const limitUSD = isLend
+    ? (asset.totalDeposited.usd * 1.5) // Mock logic
+    : (asset.totalDeposited.usd - asset.totalBorrowed.usd);
+
   return (
-    <div 
-        className="group grid grid-cols-12 gap-4 px-6 py-4 items-center rounded-xl hover:bg-[#1f1f22] transition-all duration-200 cursor-pointer border-b border-white/5 hover:border-transparent" 
-        onClick={() => router.push(`/banks/${asset.symbol}`)}
+    <div
+      className="group grid grid-cols-24 gap-4 px-6 py-4 items-center rounded-xl hover:bg-[#1f1f22] transition-all duration-200 cursor-pointer border-b border-white/5 hover:border-transparent"
+      onClick={() => router.push(`/banks/${asset.symbol}`)}
     >
-      <div className="col-span-3 flex items-center gap-3 pl-2">
+      {/* 1. Asset */}
+      <div className="col-span-6 flex items-center gap-3 pl-2">
         <div className="relative h-7 w-7 overflow-hidden rounded-full bg-muted border border-white/10 shrink-0">
-           <img
-             src={asset.logo}
-             alt={asset.symbol}
-             className="h-full w-full object-cover"
-             onError={(e) => (e.currentTarget.style.display = 'none')}
-           />
+          <img
+            src={asset.logo}
+            alt={asset.symbol}
+            className="h-full w-full object-cover"
+            onError={(e) => (e.currentTarget.style.display = 'none')}
+          />
         </div>
-        <div className="text-[14px] font-medium text-foreground group-hover:text-[#DCE85D] transition-colors">{asset.symbol}</div>
+        <div className="flex items-center gap-2">
+          <div className="text-[14px] font-medium text-foreground group-hover:text-[#DCE85D] transition-colors">{asset.symbol}</div>
+          {/* Show APY badge for LSTs in Lending mode if implied by screenshot, for now keeping simple */}
+          {isLend && ["JitoSOL", "mSOL", "LST", "jupSOL"].includes(asset.symbol) && (
+            <div className="hidden lg:block px-1.5 py-0.5 rounded bg-[#1f2937]/50 text-[10px] text-[#3b82f6] border border-[#1e3a8a]/30 font-medium">
+              {(apyValue * 100).toFixed(2)}% APY
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="col-span-1 text-right text-[13px] text-foreground">
-        {asset.price < 0.01 ? formatUSD(asset.price) : `$${asset.price.toFixed(2)}`}
+      {/* 2. Price */}
+      <div className="col-span-2 text-right text-[13px] text-foreground flex items-center justify-end gap-1.5">
+        {formatUSD(asset.price)}
+        {/* Placeholder for oracle/price feed icon */}
+        <div className="w-3 h-3 rounded-full border border-white/20 flex items-center justify-center opacity-50">
+          <span className="text-[8px]">P</span>
+        </div>
       </div>
 
-      <div className="col-span-1 text-right">
-        <div className="font-medium text-[13px] text-[#DCE85D]">{formatPercent(asset.lendingApy)}</div>
-      </div>
-
-      <div className="col-span-1 text-right text-[13px] text-muted-foreground">
-        {formatPercent(asset.weight.initial)}
-      </div>
-
+      {/* 3. APY */}
       <div className="col-span-2 text-right">
-         <div className="text-[13px] text-foreground">{formatCompact(asset.totalDeposited.usd)}</div>
-         <div className="text-[11px] text-muted-foreground">{formatCompact(asset.totalDeposited.native)}</div>
+        <div className={`font-medium text-[13px] ${apyColor}`}>
+          {formatPercent(apyValue)}
+        </div>
       </div>
 
-      <div className="col-span-2 text-right">
-         <div className="text-[13px] text-foreground">{formatLimit(asset.totalDeposited.usd * 1.5)}</div>
-         <div className="text-[11px] text-muted-foreground line-through decoration-muted-foreground/50">{formatLimit(asset.totalDeposited.usd * 1.2)}</div>
+      {/* 4. Weight / LTV */}
+      <div className="col-span-2 text-right text-[13px] text-foreground">
+        {formatPercent(weightValue)}
       </div>
 
-      <div className="col-span-1 text-right text-[13px] text-foreground">
+      {/* 5. Deposits / Borrows */}
+      <div className="col-span-3 text-right">
+        <div className="text-[13px] text-foreground">{formatCompact(amountNative)}</div>
+        <div className="text-[11px] text-muted-foreground">${formatCompact(amountUSD)}</div>
+      </div>
+
+      {/* 6. Global Limit / Available */}
+      <div className="col-span-3 text-right">
+        <div className="text-[13px] text-foreground">{formatCompact(limitNative)}</div>
+        <div className="text-[11px] text-muted-foreground">{isLend ? '$' + formatCompact(limitUSD) : '$' + formatCompact(limitUSD)}</div>
+      </div>
+
+      {/* 7. Utilization */}
+      <div className="col-span-3 text-right text-[13px] text-foreground">
         {formatPercent(asset.utilization / 100)}
       </div>
 
-      <div className="col-span-1 flex justify-end">
-        <button 
-            onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                openSupplyModal(asset);
-            }}
-            className="h-8 px-4 rounded-lg bg-[#27272a] text-foreground text-[12px] font-medium hover:bg-white hover:text-black transition-all"
+      {/* 8. Button */}
+      <div className="col-span-3 flex justify-end">
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (isLend) {
+              openSupplyModal(asset);
+            } else {
+              openBorrowModal(asset);
+            }
+          }}
+          className="h-8 px-4 rounded-lg bg-[#27272a] text-foreground text-[12px] font-medium hover:bg-white hover:text-black transition-all border border-transparent hover:border-white/20"
         >
-          Supply
+          {isLend ? "Supply" : "Borrow"}
         </button>
       </div>
     </div>
