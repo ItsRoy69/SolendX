@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors - Refined for "Pixel Perfect" SolendX */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  /* SolendX Specifics */
+  --color-mfi-action-box-background: hsl(204 13% 10%);
+  --color-mfi-action-box-background-dark: hsl(180 5% 4%);
+  --color-mfi-action-box-foreground: hsl(0 0% 99%);
+  --color-mfi-action-box-accent: hsl(197 11% 16%);
+  --color-mfi-action-box-accent-foreground: hsl(0 0% 99%);
+  --color-mfi-action-box-highlight: hsl(65 75% 74%);
+  
+  --color-alert: hsl(35 14% 12%);
+  --color-alert-foreground: hsl(33 96% 61%);
+
+  --color-success: #DCE85D;
+  --color-warning: #DFA826;
+  --color-error: #E03F3F;
+
+  /* Border Radius - User specified 0.5rem (8px) for generic radius */
+  --radius: 0.5rem;
+  --radius-lg: 0.5rem; /* detailed from css check: --radius is 0.5rem, rounded-lg uses it */
+  --radius-md: calc(0.5rem - 2px);
+  --radius-sm: calc(0.5rem - 4px);
+  --radius-xl: 0.75rem; /* rounded-xl often used */
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+}
+
+:root {
+  /* SolendX Dark Mode Palette */
+  /* Main Background: Very dark, almost black but with a zinc tint */
+  --background: #09090b; 
+  --foreground: #ffffff;
+  
+  /* Cards: Slightly lighter, often with transparency effects in UI, but base color here */
+  --card: #131316;
+  --card-foreground: #ffffff;
+  
+  /* Action Primary: The distinct "Lime" */
+  --primary: #DCE85D; 
+  --primary-foreground: #000000;
+  
+  /* Secondary / Muted elements */
+  --secondary: #27272a;
+  --secondary-foreground: #a1a1aa;
+  
+  /* Muted Text */
+  --muted: #1f1f22;
+  --muted-foreground: #71717a;
+  
+  /* Borders */
+  --border: #27272a;
+  
+  /* Ring for focus states */
+  --ring: #DCE85D;
+  
+  --radius: 0.75rem;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  /* Use Inter font if possible, falling back to sans */
+  font-family: 'Inter', var(--font-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
