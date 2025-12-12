@@ -5,9 +5,13 @@ import { Settings, Info, Search, Filter, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { cn } from "./lib/utils";
 import { TokenSelectionModal } from "./components/modals/TokenSelectionModal";
+import { NativeStakeBanner } from "./components/lending/NativeStakeBanner";
+import { EmodeBanner } from "./components/lending/EmodeBanner";
+import { Tooltip } from "./components/ui/Tooltip";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Lend");
+  const [activePoolType, setActivePoolType] = useState<"Global" | "Isolated" | "Native Stake" | "E-Mode">("Global");
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const [selectedToken, setSelectedToken] = useState<any>(null);
 
@@ -33,15 +37,28 @@ export default function Home() {
                     >
                         Lend
                     </button>
-                    <button 
-                        onClick={() => setActiveTab("Borrow")}
-                        className={cn(
-                            "px-6 py-1.5 rounded-md text-sm font-medium transition-colors",
-                            activeTab === "Borrow" ? "bg-[#27272a] text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                        )}
-                    >
-                        Borrow
-                    </button>
+                    {activePoolType === "Native Stake" ? (
+                        <Tooltip content="Native stake is not available in borrow mode.">
+                             <button 
+                                disabled
+                                className={cn(
+                                    "px-6 py-1.5 rounded-md text-sm font-medium transition-colors text-muted-foreground opacity-50 cursor-not-allowed"
+                                )}
+                            >
+                                Borrow
+                            </button>
+                        </Tooltip>
+                    ) : (
+                        <button 
+                            onClick={() => setActiveTab("Borrow")}
+                            className={cn(
+                                "px-6 py-1.5 rounded-md text-sm font-medium transition-colors",
+                                activeTab === "Borrow" ? "bg-[#27272a] text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                            )}
+                        >
+                            Borrow
+                        </button>
+                    )}
                 </div>
                 <button className="text-xs text-muted-foreground flex items-center gap-1.5 hover:text-foreground transition-colors font-medium">
                     <span className="text-[10px]">⇄</span> Deposit Swap
@@ -91,30 +108,76 @@ export default function Home() {
              <div className="flex flex-col md:flex-row justify-between items-end md:items-center gap-4">
                  
                  <div className="flex gap-2">
-                     <div className="flex bg-[#1f1f22] p-1 rounded-lg">
-                         <button className="px-4 py-1.5 rounded-md text-xs font-semibold bg-[#27272a] text-foreground shadow-sm">Global</button>
-                         <button className="px-4 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">Isolated</button>
-                         <button className="px-4 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">Native Stake</button>
+                     <div className="flex bg-[#1f1f22] p-1 rounded-lg items-center">
+                         <button 
+                            onClick={() => setActivePoolType("Global")}
+                            className={cn(
+                                "px-4 py-1.5 rounded-md text-xs font-semibold transition-colors",
+                                activePoolType === "Global" ? "bg-[#27272a] text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground font-medium"
+                            )}
+                        >
+                            Global
+                        </button>
+                         <button 
+                            onClick={() => setActivePoolType("Isolated")}
+                            className={cn(
+                                "px-4 py-1.5 rounded-md text-xs font-semibold transition-colors",
+                                activePoolType === "Isolated" ? "bg-[#27272a] text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground font-medium"
+                            )}
+                        >
+                            Isolated
+                        </button>
+                         <button 
+                            onClick={() => {
+                                setActivePoolType("Native Stake");
+                                setActiveTab("Lend");
+                            }}
+                            className={cn(
+                                "px-4 py-1.5 rounded-md text-xs font-semibold transition-colors",
+                                activePoolType === "Native Stake" ? "bg-[#27272a] text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground font-medium"
+                            )}
+                        >
+                            Native Stake
+                        </button>
+                         <button 
+                             onClick={() => setActivePoolType("E-Mode")}
+                             className={cn(
+                                 "flex items-center gap-1.5 px-4 py-1.5 rounded-md text-xs font-medium transition-colors",
+                                 activePoolType === "E-Mode" ? "bg-[#27272a] text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                             )}
+                         >
+                             e-mode <img src="/assets/icons/emode.svg" alt="e-mode" className="w-3 h-3 text-[#DCE85D]" />
+                         </button>
                      </div>
-                     <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 hover:border-white/20 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">
-                         e-mode <span className="text-[10px] text-[#DCE85D]">⚡</span>
-                     </button>
                  </div>
 
                  <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center gap-3">
                      <span className={cn("text-sm font-medium transition-colors cursor-pointer", activeTab === "Lend" ? "text-foreground" : "text-muted-foreground")} onClick={() => setActiveTab("Lend")}>Lend</span>
-                     <button 
-                        onClick={() => setActiveTab(activeTab === "Lend" ? "Borrow" : "Lend")}
-                        className={cn(
-                            "w-11 h-6 rounded-full relative transition-colors duration-300 focus:outline-none border border-black/20",
-                            activeTab === "Lend" ? "bg-[#DCE85D]" : "bg-[#E07A5F]"
-                        )}
-                     >
-                         <div className={cn(
-                             "absolute top-0.5 w-4 h-4 bg-black rounded-full shadow-sm transition-transform duration-300",
-                             activeTab === "Lend" ? "left-0.5" : "left-[22px]"
-                         )}></div>
-                     </button>
+                     {activePoolType === "Native Stake" ? (
+                        <div className="opacity-50 cursor-not-allowed">
+                             <Tooltip content="Native stake is not available in borrow mode.">
+                                <button 
+                                    disabled
+                                    className="w-11 h-6 rounded-full relative transition-colors duration-300 focus:outline-none border border-black/20 bg-[#DCE85D]"
+                                >
+                                    <div className="absolute top-0.5 w-4 h-4 bg-black rounded-full shadow-sm left-0.5"></div>
+                                </button>
+                             </Tooltip>
+                         </div>
+                     ) : (
+                      <button 
+                         onClick={() => setActiveTab(activeTab === "Lend" ? "Borrow" : "Lend")}
+                         className={cn(
+                             "w-11 h-6 rounded-full relative transition-colors duration-300 focus:outline-none border border-black/20",
+                             activeTab === "Lend" ? "bg-[#DCE85D]" : "bg-[#E07A5F]"
+                         )}
+                      >
+                          <div className={cn(
+                              "absolute top-0.5 w-4 h-4 bg-black rounded-full shadow-sm transition-transform duration-300",
+                              activeTab === "Lend" ? "left-0.5" : "left-[22px]"
+                          )}></div>
+                      </button>
+                      )}
                      <span className={cn("text-sm font-medium transition-colors cursor-pointer", activeTab === "Borrow" ? "text-foreground" : "text-muted-foreground")} onClick={() => setActiveTab("Borrow")}>Borrow</span>
                  </div>
 
@@ -130,7 +193,9 @@ export default function Home() {
                  </div>
              </div>
              
-             <AssetTable mode={activeTab === "Lend" ? "lend" : "borrow"} />
+             {activePoolType === "Native Stake" && <NativeStakeBanner />}
+             {activePoolType === "E-Mode" && <EmodeBanner />}
+             <AssetTable mode={activeTab === "Lend" ? "lend" : "borrow"} poolType={activePoolType} />
         </div>
       </main>
 

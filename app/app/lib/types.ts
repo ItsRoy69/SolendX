@@ -19,6 +19,7 @@ export interface Asset {
     initial: number;
     maintenance: number;
   };
+  validator?: string;
 }
 
 export const MOCK_ASSETS: Asset[] = [
@@ -69,5 +70,47 @@ export const MOCK_ASSETS: Asset[] = [
     totalBorrowed: { native: 100000000000, usd: 2400000 },
     utilization: 20,
     weight: { initial: 0.5, maintenance: 0.6 }
+  },
+  {
+    symbol: "HELIUS",
+    name: "Helius",
+    logo: "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png",
+    price: 147.60,
+    lendingApy: 0.0662,
+    borrowingApy: 0,
+    totalDeposited: { native: 69420, usd: 10250000 },
+    totalBorrowed: { native: 0, usd: 0 },
+    utilization: 0,
+    weight: { initial: 0.9, maintenance: 0.9 },
+    validator: "heli...uBtk",
+    globalLimit: 2500000
+  },
+  {
+    symbol: "TEST01",
+    name: "Test Validator",
+    logo: "",
+    price: 141.63,
+    lendingApy: 0.0662,
+    borrowingApy: 0,
+    totalDeposited: { native: 5990, usd: 848670 },
+    totalBorrowed: { native: 0, usd: 0 },
+    utilization: 0,
+    weight: { initial: 0.9, maintenance: 0.9 },
+    validator: "nfGc...symm",
+    globalLimit: 2500000
+  },
+  {
+    symbol: "ALGO",
+    name: "Algo",
+    logo: "",
+    price: 141.59,
+    lendingApy: 0.0628,
+    borrowingApy: 0,
+    totalDeposited: { native: 2560, usd: 361890 },
+    totalBorrowed: { native: 0, usd: 0 },
+    utilization: 0,
+    weight: { initial: 0.9, maintenance: 0.9 },
+    validator: "abc1...VNVY",
+    globalLimit: 2500000
   }
 ];
