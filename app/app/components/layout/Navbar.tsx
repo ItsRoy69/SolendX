@@ -16,8 +16,7 @@ export function Navbar() {
     { name: "lend", href: "/" },
     { name: "stake", href: "/stake" },
     { name: "looper", href: "/looper" },
-    { name: "portfolio", href: "/portfolio" },
-    { name: "ecosystem", href: "#" }, 
+    { name: "portfolio", href: "/portfolio" }, 
   ];
 
   return (
