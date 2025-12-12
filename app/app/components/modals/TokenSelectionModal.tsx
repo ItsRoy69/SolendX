@@ -74,8 +74,12 @@ export function TokenSelectionModal({ isOpen, onClose, onSelect }: TokenSelectio
                         }}
                         className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-[#27272a] transition-all group text-left"
                     >
-                        <div className="w-8 h-8 rounded-full overflow-hidden bg-white/5 border border-white/5 shrink-0">
-                            <img src={asset.logo} alt={asset.symbol} className="w-full h-full object-cover" />
+                        <div className="w-8 h-8 rounded-full overflow-hidden bg-white/5 border border-white/5 shrink-0 flex items-center justify-center">
+                            {asset.logo ? (
+                                <img src={asset.logo} alt={asset.symbol} className="w-full h-full object-cover" />
+                            ) : (
+                                <span className="text-[10px] font-bold text-muted-foreground">{asset.symbol.substring(0, 1)}</span>
+                            )}
                         </div>
                         <div className="flex flex-col">
                             <span className="font-semibold text-[14px] text-white tracking-tight">{asset.symbol}</span>

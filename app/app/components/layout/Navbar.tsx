@@ -14,8 +14,8 @@ export function Navbar() {
 
   const navItems = [
     { name: "lend", href: "/" },
-    { name: "stake", href: "#" },
-    { name: "looper", href: "#" },
+    { name: "stake", href: "/stake" },
+    { name: "looper", href: "/looper" },
     { name: "portfolio", href: "/portfolio" },
     { name: "ecosystem", href: "#" }, 
   ];

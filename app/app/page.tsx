@@ -1,6 +1,7 @@
 "use client";
 
 import { AssetTable } from "./components/lending/AssetTable";
+import Link from "next/link";
 import { Settings, Info, Search, Filter, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { cn } from "./lib/utils";
@@ -60,9 +61,11 @@ export default function Home() {
                         </button>
                     )}
                 </div>
-                <button className="text-xs text-muted-foreground flex items-center gap-1.5 hover:text-foreground transition-colors font-medium">
-                    <span className="text-[10px]">⇄</span> Deposit Swap
-                </button>
+                {activeTab === "Lend" && (
+                    <Link href="/deposit-swap" className="text-xs text-muted-foreground flex items-center gap-1.5 hover:text-foreground transition-colors font-medium">
+                        <span className="text-[10px]">⇄</span> Deposit Swap
+                    </Link>
+                )}
             </div>
 
             <div className="bg-black/40 rounded-xl p-4 mb-4 border border-transparent hover:border-white/5 transition-colors group">
