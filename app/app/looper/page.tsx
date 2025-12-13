@@ -142,7 +142,7 @@ export default function LooperPage() {
                         />
                     </div>
                     <div className="flex justify-between text-[10px] text-muted-foreground px-1 uppercase tracking-wider font-medium">
-                         <span className="text-right">0.00x <span className="text-[#a3e635]">MAX</span></span>
+                        <span className="text-right">0.00x <span className="text-[#a3e635]">MAX</span></span>
                     </div>
                 </div>
 
@@ -162,7 +162,7 @@ export default function LooperPage() {
                 <div className="flex justify-between items-center text-[11px] text-muted-foreground max-w-[1213px] mx-auto w-full">
                     <div className="flex items-center gap-2 opacity-50 hover:opacity-100 transition-opacity">
                         <div className="w-1.5 h-1.5 rounded-full bg-green-500/80"></div>
-                        Powered by Project 0
+                        Powered by SolendX
                     </div>
                     <div className="flex gap-4">
                         <span className="cursor-pointer hover:text-foreground transition-colors">X</span>

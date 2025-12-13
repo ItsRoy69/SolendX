@@ -7,15 +7,23 @@ import { Menu, Search, Bell, Settings, Command } from "lucide-react";
 import { useState } from "react";
 import { WalletButton } from "../wallet/WalletButton";
 import { WalletSidebar } from "../wallet/WalletSidebar";
+import { SearchModal } from "../modals/SearchModal";
+import { SettingsModal } from "../modals/SettingsModal";
+import { NotificationPopover } from "./NotificationPopover";
 
 export function Navbar() {
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   const navItems = [
     { name: "lend", href: "/" },
     { name: "stake", href: "/stake" },
     { name: "looper", href: "/looper" },
+    { name: "points", href: "/points" },
     { name: "portfolio", href: "/portfolio" }, 
   ];
 
@@ -58,7 +66,10 @@ export function Navbar() {
 
           <div className="flex items-center gap-4">
               
-              <div className="hidden lg:flex items-center gap-2 bg-[#1f1f22] border border-white/10 rounded-md px-3 py-1.5 w-[200px] group focus-within:border-white/20 transition-colors cursor-text">
+              <div 
+                onClick={() => setIsSearchOpen(true)}
+                className="hidden lg:flex items-center gap-2 bg-[#1f1f22] border border-white/10 rounded-md px-3 py-1.5 w-[200px] group focus-within:border-white/20 transition-colors cursor-pointer hover:bg-[#27272a]"
+              >
                   <Search className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                   <span className="text-xs text-muted-foreground flex-1">Search pools...</span>
                   <span className="text-[10px] text-muted-foreground/50 border border-white/10 px-1 rounded flex items-center gap-0.5">
@@ -68,11 +79,22 @@ export function Navbar() {
 
               <div className="h-6 w-[1px] bg-white/10 hidden md:block mx-1"></div>
 
-              <div className="hidden md:flex items-center gap-4">
-                  <button className="text-muted-foreground hover:text-foreground transition-colors rounded-lg">
+              <div className="hidden md:flex items-center gap-4 relative">
+                  <button 
+                    onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+                    className={cn(
+                        "text-muted-foreground hover:text-foreground transition-colors rounded-lg",
+                        isNotificationOpen && "text-foreground"
+                    )}
+                  >
                       <Bell className="w-5 h-5" />
                   </button>
-                  <button className="text-muted-foreground hover:text-foreground transition-colors rounded-lg">
+                  {isNotificationOpen && <NotificationPopover />}
+                  
+                  <button 
+                    onClick={() => setIsSettingsOpen(true)}
+                    className="text-muted-foreground hover:text-foreground transition-colors rounded-lg"
+                  >
                       <Settings className="w-5 h-5" />
                   </button>
               </div>
@@ -87,6 +109,8 @@ export function Navbar() {
       </header>
 
       <WalletSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
     </>
   );
 }
