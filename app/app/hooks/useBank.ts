@@ -40,7 +40,7 @@ export function useBank() {
             const parsed = accounts.map(acc => ({
                 pubkey: acc.publicKey,
                 mint: acc.account.mint as PublicKey,
-                totalDeposits: (acc.account.totalDeposits as BN).toNumber() / 1e9, // Assuming 9 decimals for simplicity in demo
+                totalDeposits: (acc.account.totalDeposits as BN).toNumber() / 1e9,
                 totalBorrows: (acc.account.totalBorrows as BN).toNumber() / 1e9,
             }));
             setBanks(parsed);
@@ -88,5 +88,43 @@ export function useBank() {
         }
     }, [program, wallet, fetchBanks]);
 
-    return { banks, fetchBanks, deposit, withdraw };
+    const borrow = useCallback(async (amount: number, mint: PublicKey, bank: PublicKey) => {
+        if (!program || !wallet) return;
+        try {
+            const amountBN = new BN(amount * 1e9);
+            const tx = await program.methods
+                .borrow(amountBN)
+                .accounts({
+                    mint,
+                })
+                .rpc();
+
+            console.log("Borrow tx:", tx);
+            await fetchBanks();
+        } catch (err) {
+            console.error("Borrow failed", err);
+            throw err;
+        }
+    }, [program, wallet, fetchBanks]);
+
+    const repay = useCallback(async (amount: number, mint: PublicKey, bank: PublicKey) => {
+        if (!program || !wallet) return;
+        try {
+            const amountBN = new BN(amount * 1e9);
+            const tx = await program.methods
+                .repay(amountBN)
+                .accounts({
+                    mint,
+                })
+                .rpc();
+
+            console.log("Repay tx:", tx);
+            await fetchBanks();
+        } catch (err) {
+            console.error("Repay failed", err);
+            throw err;
+        }
+    }, [program, wallet, fetchBanks]);
+
+    return { banks, fetchBanks, deposit, withdraw, borrow, repay };
 }

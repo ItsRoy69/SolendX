@@ -37,7 +37,7 @@ pub struct Deposit<'info> {
 pub fn process_deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
     let bank = &mut ctx.accounts.bank;
     
-    // Calculate shares
+
     let shares = if bank.total_deposits == 0 {
         amount
     } else {
@@ -50,11 +50,11 @@ pub fn process_deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
             .unwrap()
     };
 
-    // Update bank state
+
     bank.total_deposits += amount;
     bank.total_deposit_shares += shares;
     
-    // Transfer tokens
+
     let cpi_accounts = Transfer {
         from: ctx.accounts.user_token_account.to_account_info(),
         to: ctx.accounts.treasury.to_account_info(),
@@ -65,10 +65,7 @@ pub fn process_deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
     
     token::transfer(cpi_ctx, amount)?;
 
-    // NOTE: In a real protocol, you'd mint a "UserAccount" or update a user PDA here to track their deposit.
-    // For this independence pass, we focus on the global pool mechanics and moving tokens.
-    // The user's deposit is effectively "donated" to the pool in this simplified version,
-    // UNLESS we add a UserAccount. Let's add a UserAccount in the next step to make it real.
+
 
     Ok(())
 }

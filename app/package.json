@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "sync-idl": "node -e \"require('fs').copyFileSync('../backend/target/idl/backend.json', './app/lib/idl.json')\""
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.32.1",

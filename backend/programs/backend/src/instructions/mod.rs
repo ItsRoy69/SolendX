@@ -1,7 +1,11 @@
 pub mod init_bank;
 pub mod deposit;
 pub mod withdraw;
+pub mod borrow;
+pub mod repay;
 
-pub use init_bank::*;
 pub use deposit::*;
 pub use withdraw::*;
+pub use init_bank::*;
+pub use borrow::*;
+pub use repay::*;

@@ -27,7 +27,6 @@ export function AssetTable({ mode, poolType }: AssetTableProps) {
     if (banks.length > 0) {
       const newAssets = [...MOCK_ASSETS];
       if (banks.length > 0) {
-         // Update SOL (index 0) with bank data if available
          newAssets[0] = {
              ...newAssets[0],
              totalDeposited: {

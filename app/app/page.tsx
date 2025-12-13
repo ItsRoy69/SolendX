@@ -1,20 +1,46 @@
 "use client";
-
 import { AssetTable } from "./components/lending/AssetTable";
 import Link from "next/link";
 import { Settings, Info, Search, Filter, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "./lib/utils";
 import { TokenSelectionModal } from "./components/modals/TokenSelectionModal";
 import { NativeStakeBanner } from "./components/lending/NativeStakeBanner";
 import { EmodeBanner } from "./components/lending/EmodeBanner";
 import { Tooltip } from "./components/ui/Tooltip";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 
 export default function Home() {
     const [activeTab, setActiveTab] = useState("Lend");
     const [activePoolType, setActivePoolType] = useState<"Global" | "Isolated" | "Native Stake" | "E-Mode">("Global");
     const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
     const [selectedToken, setSelectedToken] = useState<any>(null);
+    const { connection } = useConnection();
+    const { publicKey } = useWallet();
+    const [balance, setBalance] = useState<number>(0);
+
+    useEffect(() => {
+        const fetchBalance = async () => {
+            if (!publicKey) {
+                setBalance(0);
+                return;
+            }
+            try {
+                if (selectedToken?.symbol === "SOL") {
+                   const bal = await connection.getBalance(publicKey);
+                   setBalance(bal / 1e9);
+                } else {
+                   setBalance(0);
+                }
+            } catch (e) {
+                console.error("Failed to fetch balance", e);
+                setBalance(0);
+            }
+        };
+        fetchBalance();
+    }, [publicKey, connection, selectedToken]);
+
+    const isInputDisabled = !publicKey || balance === 0 || !selectedToken;
 
     return (
         <div className="flex flex-col min-h-[calc(100vh-64px)] w-full">
@@ -87,16 +113,28 @@ export default function Home() {
                             <input
                                 type="text"
                                 placeholder="0"
-                                className="bg-transparent text-right text-2xl font-medium outline-none text-foreground placeholder:text-muted-foreground/30 w-32 group-focus-within:placeholder:text-muted-foreground/50"
+                                disabled={isInputDisabled}
+                                className={cn(
+                                    "bg-transparent text-right text-2xl font-medium outline-none text-foreground placeholder:text-muted-foreground/30 w-32 group-focus-within:placeholder:text-muted-foreground/50",
+                                    isInputDisabled && "cursor-not-allowed opacity-50"
+                                )}
                             />
                         </div>
                         <div className="flex justify-between text-xs text-muted-foreground">
                             <span>Available collateral</span>
-                            <span className="font-mono">$0.00</span>
+                            <span className="font-mono">{selectedToken ? `${balance.toFixed(4)} ${selectedToken.symbol}` : "$0.00"}</span>
                         </div>
                     </div>
 
-                    <button className="w-full bg-white/90 hover:bg-white text-black font-bold py-3.5 rounded-lg transition-colors text-sm mb-3">
+                    <button 
+                        disabled={isInputDisabled}
+                        className={cn(
+                            "w-full font-bold py-3.5 rounded-lg transition-colors text-sm mb-3",
+                            isInputDisabled 
+                                ? "bg-white/10 text-white/30 cursor-not-allowed" 
+                                : "bg-white/90 hover:bg-white text-black"
+                        )}
+                    >
                         {activeTab === "Lend" ? "Supply" : "Borrow"}
                     </button>
 

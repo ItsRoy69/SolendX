@@ -38,7 +38,8 @@ The backend is built with Anchor. You can deploy it to **Localnet** (local simul
 3.  Navigate to backend: `cd backend`
 4.  Build: `anchor build`
 5.  Deploy: `anchor deploy`
-6.  Note the Program ID output.
+6.  **Sync IDL**: Run `npm run sync-idl` in the `app` directory to copy the new program definition.
+7.  Note the Program ID output.
 
 ## 4. Frontend Setup
 
@@ -50,8 +51,9 @@ The backend is built with Anchor. You can deploy it to **Localnet** (local simul
         *   `NEXT_PUBLIC_SOLANA_NETWORK`: Set to `localnet` or `devnet` based on your backend choice.
         *   `NEXT_PUBLIC_SOLANA_RPC_URL`: `http://127.0.0.1:8899` for Localnet, or `https://api.devnet.solana.com` for Devnet.
         *   `NEXT_PUBLIC_PROGRAM_ID`: The Program ID from the deploy step.
-4.  Run the app: `npm run dev`
-5.  Open `http://localhost:3000`.
+4.  **Sync IDL**: If you haven't already, run `npm run sync-idl` to update the contract definition.
+5.  Run the app: `npm run dev`
+6.  Open `http://localhost:3000`.
 
 ## 5. Troubleshooting
 
