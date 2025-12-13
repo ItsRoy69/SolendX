@@ -7,6 +7,8 @@ import { Info } from "lucide-react";
 import { Tooltip } from "@/app/components/ui/Tooltip";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useBank } from "@/app/hooks/useBank";
+import { useEffect, useState } from "react";
 
 interface AssetTableProps {
   mode: "lend" | "borrow";
@@ -14,6 +16,33 @@ interface AssetTableProps {
 }
 
 export function AssetTable({ mode, poolType }: AssetTableProps) {
+  const { banks, fetchBanks } = useBank();
+  const [assets, setAssets] = useState<Asset[]>(MOCK_ASSETS);
+
+  useEffect(() => {
+    fetchBanks();
+  }, [fetchBanks]);
+
+  useEffect(() => {
+    if (banks.length > 0) {
+      const newAssets = [...MOCK_ASSETS];
+      if (banks.length > 0) {
+         // Update SOL (index 0) with bank data if available
+         newAssets[0] = {
+             ...newAssets[0],
+             totalDeposited: {
+                 native: banks[0].totalDeposits,
+                 usd: banks[0].totalDeposits * newAssets[0].price
+             },
+             totalBorrowed: {
+                 native: banks[0].totalBorrows,
+                 usd: banks[0].totalBorrows * newAssets[0].price
+             }
+         };
+      }
+      setAssets(newAssets);
+    }
+  }, [banks]);
 
   const showWeight = mode === "borrow" || poolType !== "Isolated";
   const isNativeStake = poolType === "Native Stake";
@@ -93,7 +122,7 @@ export function AssetTable({ mode, poolType }: AssetTableProps) {
 
       <div className="divide-y divide-border/20">
       <div className="divide-y divide-border/20">
-        {MOCK_ASSETS.filter(a => isNativeStake ? !!a.validator : !a.validator).map((asset) => (
+        {assets.filter(a => isNativeStake ? !!a.validator : !a.validator).map((asset) => (
           <AssetRow 
             key={asset.symbol} 
             asset={asset} 
